@@ -75,6 +75,8 @@ workflows:
       and:
         - << pipeline.parameters.publicar >>
         - equal: [main, << pipeline.git.branch >>]
+        - equal: [refs/heads/main, << pipeline.config.ref >>]
+        - equal: [mljuansmoreno/p005Lab, << pipeline.config.repository.name >>]
         - equal: [api, << pipeline.event.name >>]
     jobs:
       - autorizar:

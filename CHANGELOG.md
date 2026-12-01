@@ -2,6 +2,10 @@
 
 Las etiquetas SemVer identifican las revisiones que contienen los cambios descritos. Los hitos históricos se eligieron a partir del historial y de los informes de entrega.
 
+## v0.3.0-rc.2 · Corrección de la verificación en GHCR
+
+El publicador consulta cada digest con Docker y elimina su directorio temporal de credenciales al terminar. La comprobación local con un manifiesto OCI público detectó que Buildx escribía datos auxiliares en ese directorio, lo que podía hacer fallar su retirada.
+
 ## v0.3.0-rc.1 · Entrega final de integración continua
 
 Candidata a evaluación. Jenkins, GitHub Actions y la configuración de CircleCI usan una suite Linux compartida para las dos imágenes. La publicación propuesta desde CircleCI requiere aprobación y verifica los digests de GHCR. La matriz de entrega registra las comprobaciones, el alcance y los pendientes.

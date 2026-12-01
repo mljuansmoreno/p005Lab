@@ -72,7 +72,15 @@ python3 guiones/ci/ejecutar.py finalizar
 
 Ante un fallo de construcción o pruebas, ejecute igualmente la limpieza y finalización. Consulte `salidas/jenkins-ci/00-entorno.json` para SHA, disparador e IDs OCI, `05-calculo.txt` para las seis filas y la media de 25/6, y `reportes/` para JUnit. El [build #29](evidencias-jenkins/build-29/05-calculo.txt) conserva un resultado previo.
 
-Configure en CircleCI GitHub App un disparador **All pushes** y otro de pull requests para apertura y reapertura. Use los eventos de sincronización si se requiere una corrida de PR adicional a la de push. La publicación usa una ejecución API con fuente de configuración y checkout en `main`, parámetro `publicar=true`, aprobación del job `autorizar` y contexto restringido `ruta-estadistica-ghcr`. El contexto debe limitarse al proyecto y a la rama protegida, con `GHCR_USUARIO` y `GHCR_TOKEN` provistos por CircleCI. El pipeline recompila, aprueba la suite y valida que el registro sirva ambos digests. Los archivos `ci/ghcr-aplicacion.json` y `ci/ghcr-motor.json` identifican las imágenes publicadas. [Disparadores GitHub App](https://circleci.com/docs/guides/orchestrate/github-trigger-event-options/) · [API de ejecución](https://circleci.com/docs/guides/orchestrate/triggers-overview/).
+Configure en CircleCI GitHub App un disparador **All pushes** y otro de pull requests para apertura y reapertura. Use los eventos de sincronización si se requiere una corrida de PR adicional a la de push. La publicación usa una ejecución API con fuente de configuración y checkout en `main`, parámetro `publicar=true`, aprobación del job `autorizar` y contexto restringido `ruta-estadistica-ghcr`. Limite el contexto al proyecto y aplique la expresión de abajo. Guarde `GHCR_USUARIO` y `GHCR_TOKEN` en el contexto. El pipeline recompila, aprueba la suite y valida que el registro sirva ambos digests. Los archivos `ci/ghcr-aplicacion.json` y `ci/ghcr-motor.json` identifican las imágenes publicadas. [Disparadores GitHub App](https://circleci.com/docs/guides/orchestrate/github-trigger-event-options/) · [API de ejecución](https://circleci.com/docs/guides/orchestrate/triggers-overview/) · [Restricciones del contexto](https://circleci.com/docs/guides/security/contexts/).
+
+```text
+pipeline.git.branch == "main"
+and pipeline.config.ref == "refs/heads/main"
+and pipeline.config.repository.name == "mljuansmoreno/p005Lab"
+and pipeline.event.name == "api"
+and not job.ssh.enabled
+```
 
 Para consultar las etiquetas desde GitHub:
 

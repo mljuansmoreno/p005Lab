@@ -11,9 +11,10 @@ test "$(jq -er '.revision' "$entorno")" = "$revision"
 test -s "$salida/09-limpieza.txt"
 proyecto="$(jq -er '.proyecto' "$entorno")"
 
-export DOCKER_CONFIG
-DOCKER_CONFIG="$(mktemp -d)"
-trap 'docker logout ghcr.io >/dev/null 2>&1 || true; rm -f -- "$DOCKER_CONFIG/config.json"; rmdir -- "$DOCKER_CONFIG"' EXIT
+directorio_docker="$(mktemp -d)"
+readonly directorio_docker
+export DOCKER_CONFIG="$directorio_docker"
+trap 'docker logout ghcr.io >/dev/null 2>&1 || true; rm -rf -- "${directorio_docker:?}"' EXIT
 printf '%s' "${GHCR_TOKEN:?Falta la credencial de GHCR}" |
   docker login ghcr.io --username "${GHCR_USUARIO:?Falta el usuario de GHCR}" --password-stdin
 unset GHCR_TOKEN
@@ -34,7 +35,7 @@ for servicio in aplicacion motor; do
   printf '%s\n' "$registro"
   digest="$(sed -nE 's/^.* digest: (sha256:[0-9a-f]{64}) size: [0-9]+$/\1/p' <<< "$registro")"
   [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
-  docker buildx imagetools inspect "$repositorio@$digest" >/dev/null
+  docker manifest inspect "$repositorio@$digest" >/dev/null
   jq -n --arg sha "$revision" --arg imagen "$repositorio@$digest" --arg etiqueta "$etiqueta" \
     '{revision: $sha, imagen: $imagen, etiqueta: $etiqueta}' > "$salida/ghcr-$servicio.json"
 done
