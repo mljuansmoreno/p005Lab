@@ -127,7 +127,8 @@ def ejecutar(jenkins, numero, revision, *, sin_cache=False):
     historial = jenkins.pedir(TRABAJO + "api/json?tree=" + quote("builds[number,result,timestamp,duration]"))
     (carpeta / "historial.json").write_bytes(historial)
     archivados = {artefacto["relativePath"] for artefacto in build["artifacts"]}
-    for nombre in sorted(EVIDENCIAS_OBLIGATORIAS | {"manifest.json"}):
+    adicionales = {"manifest.json", "reportes/compose.xml", "reportes/coordinacion.xml", "reportes/resiliencia.xml"}
+    for nombre in sorted(EVIDENCIAS_OBLIGATORIAS | adicionales):
         relativa = RUTA_ARCHIVO + nombre
         if relativa in archivados:
             archivo = carpeta / ("artifact-salidas-jenkins-ci-" + nombre.replace("/", "-"))
