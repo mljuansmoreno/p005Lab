@@ -45,10 +45,7 @@ pipeline {
         }
         stage('Test') {
             steps {
-                sh 'python3 guiones/ci/probar_junit.py pruebas/ci salidas/jenkins-ci/reportes/coordinacion.xml'
-                sh 'RUTA_QA_REPORTES=salidas/jenkins-ci/reportes python3 guiones/ci/probar_python.py --suite resiliencia'
-                sh 'python3 guiones/ci/ejecutar.py web'
-                sh 'python3 guiones/ci/ejecutar.py probar-imagenes'
+                sh 'bash guiones/ci/probar_contenedores.sh'
             }
         }
     }
@@ -71,11 +68,11 @@ pipeline {
                         }
                     }
                 } finally {
-                    for (def informe : ['web', 'integracion', 'coordinacion', 'resiliencia']) {
+                    for (def informe : ['web', 'integracion', 'coordinacion', 'resiliencia', 'compose']) {
                         def ruta = "${salida}/reportes/${informe}.xml"
                         if (fileExists(ruta)) {
                             junit testResults: ruta
-                            if (informe in ['coordinacion', 'resiliencia']) {
+                            if (informe in ['coordinacion', 'resiliencia', 'compose']) {
                                 archiveArtifacts artifacts: ruta, fingerprint: true, followSymlinks: false
                             }
                         } else if (currentBuild.currentResult == 'SUCCESS') {
