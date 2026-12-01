@@ -25,7 +25,7 @@ jobs:
             test "$(git rev-parse HEAD)" = "$CIRCLE_SHA1"
             printf '%s\n' 'export BUILD_NUMBER="$CIRCLE_BUILD_NUM" BUILD_URL="$CIRCLE_BUILD_URL"' >> "$BASH_ENV"
             source "$BASH_ENV"
-            export RUTA_CI_RAMA="$CIRCLE_BRANCH" RUTA_CI_ORIGEN="$CIRCLE_REPOSITORY_URL"
+            export RUTA_CI_RAMA="$CIRCLE_BRANCH" RUTA_CI_ORIGEN="https://github.com/mljuansmoreno/p005Lab"
             python3 guiones/ci/ejecutar.py preparar
             python3 guiones/ci/ejecutar.py secretos
             python3 guiones/ci/ejecutar.py construir --sin-cache
