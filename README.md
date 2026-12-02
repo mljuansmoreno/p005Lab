@@ -1,6 +1,5 @@
 # Ruta Estadística · p005Lab
 
-### en proceso de actualización para entrega final
 
 [Rúbrica de Jenkins y verificación de evidencias](Verificacion_Rubrica.md)
 
