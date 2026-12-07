@@ -1,0 +1,37 @@
+version: ~> 1.0
+language: shell
+os: linux
+dist: noble
+arch: amd64
+
+services:
+  - docker
+
+git:
+  depth: false
+
+script:
+  - |
+    bash -e <<'BASH'
+    export BUILD_NUMBER="$TRAVIS_JOB_NUMBER" BUILD_URL="$TRAVIS_JOB_WEB_URL"
+    export RUTA_CI_CAUSA="$TRAVIS_EVENT_TYPE" RUTA_CI_ORIGEN="https://github.com/$TRAVIS_REPO_SLUG"
+    export RUTA_CI_RAMA="${TRAVIS_PULL_REQUEST_BRANCH:-$TRAVIS_BRANCH}"
+
+    finalizar() {
+      local estado=$? limpieza=0 evidencia=0
+      if test -f salidas/jenkins-ci/00-entorno.json; then
+        python3 guiones/ci/ejecutar.py limpiar-build || limpieza=$?
+        python3 guiones/ci/ejecutar.py finalizar || evidencia=$?
+        jq '{revision, build, build_url, causa, rama_checkout}' salidas/jenkins-ci/00-entorno.json || evidencia=$?
+      fi
+      if (( estado != 0 )); then exit "$estado"; fi
+      if (( limpieza != 0 )); then exit "$limpieza"; fi
+      exit "$evidencia"
+    }
+    trap finalizar EXIT
+
+    python3 guiones/ci/ejecutar.py preparar
+    python3 guiones/ci/ejecutar.py secretos
+    python3 guiones/ci/ejecutar.py construir --sin-cache
+    bash guiones/ci/probar_contenedores.sh
+    BASH

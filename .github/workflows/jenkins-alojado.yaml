@@ -2,7 +2,7 @@ name: Jenkins en runner Linux
 
 on:
   push:
-    branches: [main]
+    branches: [main, entrega/final-integracion-continua]
   workflow_dispatch:
     inputs:
       capturas:
@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   ejecutar-jenkins:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/entrega/final-integracion-continua'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:

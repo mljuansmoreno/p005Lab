@@ -1,0 +1,93 @@
+# Entrega final de integración continua
+
+La revisión partió de `47c343db667bbc61e941b7150ccc4e7d1a92ebd2`, punta de `main` en GitHub el 30 de noviembre de 2026. El checkout limpio estaba en `98e0f480d5abd699737fbb60231f057b6e9386d0` y avanzó por fast-forward sobre 525 commits publicados antes de editar.
+
+## Matriz de evaluación
+
+| Criterio | Estado | Cambios y evidencia |
+| --- | --- | --- |
+| 1. Docker y Jenkins | Construcción y pruebas verificadas con disparo automático. | Jenkins #14801 ejecutó la suite común mediante sondeo SCM en `5ee2765`. El controlador permanente también registró ambos servicios saludables, el resultado de R y JUnit en #29. [Compose](../docker-compose.yml) · [Jenkinsfile](../Jenkinsfile) · [JUnit #29](evidencias-jenkins/build-29/integracion.xml) · [Ejecución #14801](https://github.com/mljuansmoreno/p005Lab/actions/runs/46566965585). |
+| 2. Travis CI | Configuración lista para activar el repositorio. | Comparte la construcción y las pruebas de las dos imágenes. Queda verificar el historial de push y pull request, un build fallido y su recuperación. [Configuración](../.travis.yml) · [Proyecto Travis CI](https://app.travis-ci.com/github/mljuansmoreno/p005Lab). |
+| 3. CircleCI y GHCR | Push y pull request verificados en `5ee2765`. Publicación pendiente. | Los dos jobs registraron 186 pruebas aprobadas y una omitida, con cinco reportes JUnit por job. [Push](https://app.circleci.com/jobs/circleci/70bc375c-dac2-4114-b0c4-f6beef5d6c1a/0af4a014-3d4a-414e-8c5a-2a3d8a88960e/1) · [Pull request](https://app.circleci.com/jobs/circleci/70bc375c-dac2-4114-b0c4-f6beef5d6c1a/0af4a014-3d4a-414e-8c5a-2a3d8a88960e/2) · [Pipeline](../.circleci/config.yml). |
+| 4. Comparación | Tiempos propios de Jenkins y CircleCI. Medición de Travis pendiente. | La comparación incluye la configuración, los costos publicados y una recomendación provisional. |
+| 5. Versiones | Hitos identificados. | [Changelog](../CHANGELOG.md) y [etiquetas públicas](https://github.com/mljuansmoreno/p005Lab/tags). |
+| 6. Incidentes | Cinco incidentes históricos documentados con fallo y recuperación. | Consulte el registro de abajo y el [anexo Jenkins](evidencias-jenkins/README.md). |
+| 7. Aportes y opiniones | Autor y aportes identificados. Confirmación de opiniones pendiente. | Juan Sebastián Moreno Díaz figura en la [portada](../README.md). Implementó la demo Compose y la integración de Jenkins. [Integración de los contenedores](https://github.com/mljuansmoreno/p005Lab/commit/871bba36cab1f74e48b0b9b7e2e6ee41b3a3db5c) · [Pipeline Jenkins inicial](https://github.com/mljuansmoreno/p005Lab/commit/41245aa728960f9ca024508b035fe28b5d8a8420). |
+
+## Retroalimentación y autoría
+
+| Fuente revisada | Hallazgo | Estado |
+| --- | --- | --- |
+| [Rama de la Entrega 1](https://github.com/mljuansmoreno/p005Lab/tree/entrega/ruta-estadistica-compose) y [requisitos de semana 3 recogidos en semana 5](entrega_semana5.md) | Se documenta la comunicación de dos servicios. | La suite común reutiliza la comprobación del cálculo web con R. Falta la devolución docente de la Entrega 1. |
+| [Rúbrica de Jenkins](../Verificacion_Rubrica.md) y [anexo de la Entrega 2](evidencias-jenkins/README.md) | El proyecto documenta observaciones operativas sobre el escaneo, el arranque, los reportes y la limpieza. | La suite común conserva el escaneo de las dos imágenes, agrega las regresiones de Compose al Test de Jenkins y registra JUnit. Falta la devolución docente de la Entrega 2. |
+| John Olarte, comunicado del Escenario 5 «Así se califica la Entrega proyecto 2 de Integración Continua (Jenkins)», copia local `entrega 2.txt` | El docente pide pipeline declarativo con Checkout, Build, Test y post, disparador automático, dos imágenes, pruebas con resultado vinculante y evidencia que incluya etapas, consola e historial. | Requisitos trazados al [Jenkinsfile](../Jenkinsfile), al [sondeo](evidencias-jenkins/poll-scm.txt) y al [anexo](evidencias-jenkins/README.md). La suite compartida conserva estos requisitos y añade las regresiones Compose al informe JUnit. |
+
+La búsqueda en los issues públicos y el historial local no encontró devoluciones atribuibles al docente. El historial muestra variantes del mismo autor de Git y la portada identifica a Juan Sebastián Moreno Díaz como autor. Queda por confirmar con él su opinión y motivo sobre cada herramienta y si hubo otros integrantes.
+
+## Incidentes y recuperación
+
+| Síntoma y entorno | Causa verificada | Solución y prevención | Fallo y recuperación |
+| --- | --- | --- | --- |
+| El escáner no pudo resolver el identificador de imagen en Jenkins permanente. | El ID devuelto por Compose no se comparaba en su forma canónica. | Normalizar con Docker y verificar el ID antes de aceptar los informes. | Manual #8 en `d51e911`, FAILURE, y Poll SCM #9 en `911f2cb`, SUCCESS. [Fallo](evidencias-jenkins/build-8/consola.txt) · [Cambio](https://github.com/mljuansmoreno/p005Lab/commit/911f2cb) · [Recuperación](evidencias-jenkins/build-9/consola.txt). |
+| Jenkins permanente en WSL2 agotó el plazo de escaneo del motor. | El JUnit y la consola identifican un vencimiento en la fase del motor. La base usada en la recuperación tenía la misma fecha. | Repetir con la política vigente, registrar tiempo por fase y conservar un plazo acotado. | Poll SCM #20 en `9dde39d`, FAILURE, y #21 en `5ae9ff3`, SUCCESS. [Fallo](evidencias-jenkins/build-20/integracion.xml) · [Recuperación](evidencias-jenkins/build-21/seguridad-motor.json) · [Diagnóstico](operacion_jenkins.md). |
+| Actions Windows rechazó identificadores nuevos de pruebas numéricas tras pasar 148 comprobaciones. | Dos abreviaturas activaron el control del glosario. | Ampliar las abreviaturas y ejecutar el control de nombres antes de enviar cambios. | Push fallido `b86984dfdb50222390df39e9e5fb744728b874bb`, corregido por `b96d7fc969cf7a3118810b4c1357940510988bf2`, push exitoso. [Fallo](https://github.com/mljuansmoreno/p005Lab/actions/runs/45226341693) · [Cambio](https://github.com/mljuansmoreno/p005Lab/commit/b96d7fc) · [Recuperación](https://github.com/mljuansmoreno/p005Lab/actions/runs/45228160699). |
+| La prueba de puerto del motor falló en Docker Engine Linux. | Engine devolvió un diccionario vacío para los puertos sin publicación. Docker Desktop había devuelto valores nulos. | Exigir puerto interno, ausencia de enlaces al host y verificar `docker port`. | Push fallido `3ce44d627d7dbaa610d30442aa9d6f443ed5fffb`, corrección `3c0b9a4`, push exitoso `1e7d92f58a2ac7ac74061ead8448dc5c77c315a9` con 24 pruebas Compose. [Fallo](https://github.com/mljuansmoreno/p005Lab/actions/runs/45229896192) · [Cambio](https://github.com/mljuansmoreno/p005Lab/commit/3c0b9a4) · [Recuperación](https://github.com/mljuansmoreno/p005Lab/actions/runs/45231440353). |
+| Actions Windows rechazó la documentación de la entrega. | La consola registró dos enlaces al PDF retirado. Tras retirar las referencias, el verificador todavía confundía el prefijo de «Todos» con un marcador de borrador. | Retirar los enlaces obsoletos, delimitar los marcadores como palabras completas y ejecutar `verificar_documentacion.ps1`. | Push fallido `03edc5ad0d3b2b7f50e5ad8b7e7308fe3034d44b`, cambios `071de7f`, `d27b55b` y `98e0f48`, push exitoso `98e0f480d5abd699737fbb60231f057b6e9386d0`. [Fallo](https://github.com/mljuansmoreno/p005Lab/actions/runs/45318939053/job/138192455720) · [Estado de entrega](https://github.com/mljuansmoreno/p005Lab/commit/071de7f) · [Evidencias Compose](https://github.com/mljuansmoreno/p005Lab/commit/d27b55b) · [Corrección final](https://github.com/mljuansmoreno/p005Lab/commit/98e0f48) · [Recuperación](https://github.com/mljuansmoreno/p005Lab/actions/runs/45328962566). |
+
+La autoprueba de Jenkins #3 y #4 confirma el comportamiento de CI ante un fallo controlado. [Fichas y causa](evidencias-jenkins/README.md).
+
+## Comparación de ejecución y operación
+
+Jenkins y CircleCI ejecutaron la suite compartida sobre `5ee27656834b0dde922158bcf1377eadca6520a3`. La tabla usa la cola interna de Jenkins y la cola de job de CircleCI. La compilación sin caché se refiere a las capas Docker.
+
+| Entorno y evento | Muestras | Cola de trabajo | Duración de trabajo y de pipeline | Suite y caché |
+| --- | --- | --- | --- | --- |
+| Jenkins #14801, push y sondeo SCM | 1 | 0,004 s | 216,530 s | Suite compartida, con caché permitida. [Ejecución](https://github.com/mljuansmoreno/p005Lab/actions/runs/46566965585). |
+| Jenkins #14901, inicio manual | 1 | 0,006 s | 237,318 s internos, 277 s en el job anfitrión | Suite compartida, sin caché. [Ejecución](https://github.com/mljuansmoreno/p005Lab/actions/runs/46586351437). |
+| Travis CI, Ubuntu 24.04 amd64 | 0 | Pendiente | Pendiente | Suite compartida, sin caché. [Configuración](../.travis.yml). |
+| CircleCI Cloud, Ubuntu 24.04 amd64, push | 1 | 6,416 s | 331,225 s de job | Suite compartida, sin caché. [Job](https://app.circleci.com/jobs/circleci/70bc375c-dac2-4114-b0c4-f6beef5d6c1a/0af4a014-3d4a-414e-8c5a-2a3d8a88960e/1). |
+| CircleCI Cloud, Ubuntu 24.04 amd64, pull request | 1 | 13,288 s | 326,538 s de job | Suite compartida, sin caché. [Job](https://app.circleci.com/jobs/circleci/70bc375c-dac2-4114-b0c4-f6beef5d6c1a/0af4a014-3d4a-414e-8c5a-2a3d8a88960e/2). |
+
+Para completar la comparación, use el mismo SHA y la suite común sin caché de capas en los tres servicios. Registre enlace, evento, cola, duración y versiones de Docker y Compose. Mida la espera de aprobación de publicación por separado.
+
+| Servicio | Configuración y mantenimiento | Modelo de costo |
+| --- | --- | --- |
+| Jenkins | Instalar controlador, plugins y agente Linux. Mantener imágenes, volumen, credenciales y sondeo SCM. | Licencia MIT, 0 USD por licencia. Infraestructura y operación dependen de las horas del agente, almacenamiento, alojamiento y trabajo de administración. Sin factura disponible. [Licencia](https://www.jenkins.io/license/). |
+| Travis CI | Activar el repositorio con GitHub App y habilitar push y pull request. Mantener la configuración de Docker en `.travis.yml`. | Los planes por uso descuentan créditos por minuto iniciado según la VM y pueden aplicar cargos por usuarios. Los planes por concurrencia incluyen los jobs en VM estándar. Plan, consumo y facturación del proyecto pendientes de confirmar. [Facturación](https://docs.travis-ci.com/user/billing-overview/). |
+| CircleCI Cloud | Conectar GitHub App y configurar push y pull request. Mantener la VM fijada, el contexto restringido y, para publicar, los permisos de GHCR. | Free a 0 USD/mes con 30.000 créditos incluidos según la tabla general. Performance desde 15 USD/mes antes de impuestos. Una VM x86 medium consume 10 créditos/min en la tabla estándar y 18 en Gen 2. Una corrida hipotética de 5 min consumiría 50 o 90 créditos, según la clase facturada. Sin plan efectivo o factura del proyecto verificados. [Planes](https://circleci.com/pricing/) · [Tarifas](https://circleci.com/pricing/price-list/). |
+
+La recomendación provisional para Ruta Estadística es CircleCI para la verificación cotidiana. Ya ejecuta la suite compartida en ambos eventos, conserva JUnit y permite operar con una VM gestionada. Jenkins sigue siendo útil para controlar el agente y el entorno Docker. La recomendación se puede revisar cuando haya tiempos y consumo propios de Travis.
+
+## Reproducción
+
+En Linux amd64 con Docker, Compose, Python 3, Bash, jq y OpenSSL, desde un checkout limpio de la revisión que se va a evaluar:
+
+```bash
+git rev-parse HEAD
+python3 guiones/ci/ejecutar.py preparar
+python3 guiones/ci/ejecutar.py secretos
+python3 guiones/ci/ejecutar.py construir --sin-cache
+bash guiones/ci/probar_contenedores.sh
+python3 guiones/ci/ejecutar.py limpiar-build
+python3 guiones/ci/ejecutar.py finalizar
+```
+
+Ante un fallo de construcción o pruebas, ejecute igualmente la limpieza y finalización. Consulte `salidas/jenkins-ci/00-entorno.json` para SHA, disparador e IDs OCI, `05-calculo.txt` para las seis filas y la media de 25/6, y `reportes/` para JUnit. El [build #29](evidencias-jenkins/build-29/05-calculo.txt) conserva un resultado previo.
+
+Active `mljuansmoreno/p005Lab` en Travis CI mediante GitHub App y habilite los builds de push y pull request. Tras un push y una apertura o actualización del pull request, confirme el evento y la revisión en la consola de cada build. Para el fallo y su corrección, registre los enlaces de Travis al job fallido y al exitoso posterior, el cambio correctivo y la causa que aparece en la consola. [Activación](https://docs.travis-ci.com/user/onboarding/) · [Pull requests](https://docs.travis-ci.com/user/pull-requests/).
+
+Configure en CircleCI GitHub App un disparador **All pushes** y otro de pull requests para apertura y reapertura. Use los eventos de sincronización si se requiere una corrida de PR adicional a la de push. La publicación usa una ejecución API con fuente de configuración y checkout en `main`, parámetro `publicar=true`, aprobación del job `autorizar` y contexto restringido `ruta-estadistica-ghcr`. Limite el contexto al proyecto y aplique la expresión de abajo. Guarde `GHCR_USUARIO` y `GHCR_TOKEN` en el contexto. El pipeline recompila, aprueba la suite y valida que el registro sirva ambos digests. Los archivos `ci/ghcr-aplicacion.json` y `ci/ghcr-motor.json` identifican las imágenes publicadas. [Disparadores GitHub App](https://circleci.com/docs/guides/orchestrate/github-trigger-event-options/) · [API de ejecución](https://circleci.com/docs/guides/orchestrate/triggers-overview/) · [Restricciones del contexto](https://circleci.com/docs/guides/security/contexts/).
+
+```text
+pipeline.git.branch == "main"
+and pipeline.config.ref == "refs/heads/main"
+and pipeline.config.repository.name == "mljuansmoreno/p005Lab"
+and pipeline.event.name == "api"
+and not job.ssh.enabled
+```
+
+Para consultar las etiquetas desde GitHub:
+
+```bash
+git ls-remote --tags origin 'refs/tags/v0.*' 'refs/tags/rubrica-jenkins-155-baed0fb'
+```

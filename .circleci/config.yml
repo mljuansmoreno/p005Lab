@@ -1,0 +1,88 @@
+version: 2.1
+
+parameters:
+  publicar:
+    type: boolean
+    default: false
+
+jobs:
+  contenedores:
+    parameters:
+      publicar:
+        type: boolean
+        default: false
+    machine:
+      image: ubuntu-2404:2026.05.1
+    resource_class: medium
+    environment:
+      RUTA_CI_CAUSA: << pipeline.event.name >>
+    steps:
+      - checkout
+      - run:
+          name: Preparar y construir las dos imágenes
+          no_output_timeout: 30m
+          command: |
+            test "$(git rev-parse HEAD)" = "$CIRCLE_SHA1"
+            printf '%s\n' 'export BUILD_NUMBER="$CIRCLE_BUILD_NUM" BUILD_URL="$CIRCLE_BUILD_URL"' >> "$BASH_ENV"
+            source "$BASH_ENV"
+            export RUTA_CI_RAMA="$CIRCLE_BRANCH" RUTA_CI_ORIGEN="https://github.com/mljuansmoreno/p005Lab"
+            python3 guiones/ci/ejecutar.py preparar
+            python3 guiones/ci/ejecutar.py secretos
+            python3 guiones/ci/ejecutar.py construir --sin-cache
+      - when:
+          condition: << parameters.publicar >>
+          steps:
+            - run:
+                name: Preservar las imágenes para publicar tras las pruebas
+                no_output_timeout: 15m
+                command: |
+                  proyecto=$(jq -er '.proyecto' salidas/jenkins-ci/00-entorno.json)
+                  docker image save -o salidas/imagenes-ci.tar "$proyecto-aplicacion" "$proyecto-motor"
+      - run:
+          name: Ejecutar la suite de contenedores compartida
+          no_output_timeout: 45m
+          command: bash guiones/ci/probar_contenedores.sh
+      - run:
+          name: Comprobar la limpieza y finalizar la evidencia
+          when: always
+          command: |
+            if test -f salidas/jenkins-ci/00-entorno.json; then
+              estado=0
+              python3 guiones/ci/ejecutar.py limpiar-build || estado=$?
+              python3 guiones/ci/ejecutar.py finalizar
+              exit "$estado"
+            fi
+      - when:
+          condition: << parameters.publicar >>
+          steps:
+            - run:
+                name: Publicar las imágenes probadas en GHCR
+                no_output_timeout: 30m
+                command: bash guiones/ci/publicar_ghcr.sh
+      - store_test_results:
+          path: salidas/jenkins-ci/reportes
+      - store_artifacts:
+          path: salidas/jenkins-ci
+          destination: ci
+
+workflows:
+  verificar:
+    unless: << pipeline.parameters.publicar >>
+    jobs:
+      - contenedores
+  publicar-ghcr:
+    when:
+      and:
+        - << pipeline.parameters.publicar >>
+        - equal: [main, << pipeline.git.branch >>]
+        - equal: [refs/heads/main, << pipeline.config.ref >>]
+        - equal: [mljuansmoreno/p005Lab, << pipeline.config.repository.name >>]
+        - equal: [api, << pipeline.event.name >>]
+    jobs:
+      - autorizar:
+          type: approval
+      - contenedores:
+          name: verificar-y-publicar
+          publicar: true
+          context: ruta-estadistica-ghcr
+          requires: [autorizar]

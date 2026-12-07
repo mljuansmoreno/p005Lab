@@ -2,7 +2,10 @@
 set -euo pipefail
 
 [[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_OS:-}" == Linux ]]
-[[ "${GITHUB_REF:-}" == refs/heads/main ]]
+case "${GITHUB_REF:-}" in
+  refs/heads/main|refs/heads/entrega/final-integracion-continua) ;;
+  *) exit 1 ;;
+esac
 [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
 export PATH="${JAVA_HOME_21_X64:?Se requiere Java 21}/bin:$PATH"
 
