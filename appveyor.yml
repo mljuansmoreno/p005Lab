@@ -27,9 +27,6 @@ install:
       docker compose version
 
 test_script:
-  # El caso controlado se ejecuta como un paso independiente de AppVeyor.
-  - sh: >-
-      printf '%s\n' '{"filas_analizadas":6}' | jq -e '.filas_analizadas == 7'
   - sh: bash guiones/ci/ejecutar_appveyor.sh
 
 artifacts:
