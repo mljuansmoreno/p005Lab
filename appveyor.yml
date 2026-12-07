@@ -55,6 +55,8 @@ test_script:
       python3 guiones/ci/ejecutar.py secretos
       python3 guiones/ci/ejecutar.py construir --sin-cache
       bash guiones/ci/probar_contenedores.sh
+      # Fallo controlado para comprobar el historial y la propagación del error.
+      jq -e '.filas_analizadas == 7' salidas/jenkins-ci/05-calculo.txt
       BASH
 
 artifacts:
