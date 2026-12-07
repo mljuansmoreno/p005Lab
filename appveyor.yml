@@ -1,0 +1,62 @@
+image: Ubuntu2404
+version: '0.3.0.{build}'
+skip_tags: true
+build: off
+
+services:
+  - docker
+
+install:
+  - sh: |
+      set -e
+      if ! command -v jq >/dev/null; then
+        sudo apt-get -qq update
+        sudo apt-get install -y --no-install-recommends jq
+      fi
+      if ! docker compose version >/dev/null 2>&1; then
+        complemento="${DOCKER_CONFIG:-$HOME/.docker}/cli-plugins"
+        mkdir -p "$complemento"
+        descarga=$(mktemp "$complemento/compose.XXXXXX")
+        curl --fail --silent --show-error --location --retry 2 -o "$descarga" \
+          https://github.com/docker/compose/releases/download/v2.40.3/docker-compose-linux-x86_64
+        printf '%s  %s\n' 'dba9d98e1ba5bfe11d88c99b9bd32fc4a0624a30fafe68eea34d61a3e42fd372' "$descarga" | sha256sum --check
+        chmod +x "$descarga"
+        mv "$descarga" "$complemento/docker-compose"
+      fi
+      docker compose version
+
+test_script:
+  - sh: |
+      bash -e <<'BASH'
+      export BUILD_NUMBER="$APPVEYOR_BUILD_NUMBER"
+      export BUILD_URL="$APPVEYOR_URL/project/$APPVEYOR_ACCOUNT_NAME/$APPVEYOR_PROJECT_SLUG/builds/$APPVEYOR_BUILD_ID"
+      export RUTA_CI_ORIGEN="https://github.com/$APPVEYOR_REPO_NAME"
+      export RUTA_CI_RAMA="${APPVEYOR_PULL_REQUEST_HEAD_REPO_BRANCH:-$APPVEYOR_REPO_BRANCH}"
+      export RUTA_CI_CAUSA=push
+      if [[ -n "${APPVEYOR_PULL_REQUEST_NUMBER:-}" ]]; then
+        RUTA_CI_CAUSA=pull_request
+      elif [[ "${APPVEYOR_FORCED_BUILD,,}" == true ]]; then
+        RUTA_CI_CAUSA=manual
+      fi
+
+      finalizar() {
+        local estado=$? limpieza=0 evidencia=0
+        if test -f salidas/jenkins-ci/00-entorno.json; then
+          python3 guiones/ci/ejecutar.py limpiar-build || limpieza=$?
+          python3 guiones/ci/ejecutar.py finalizar || evidencia=$?
+        fi
+        if (( estado != 0 )); then exit "$estado"; fi
+        if (( limpieza != 0 )); then exit "$limpieza"; fi
+        exit "$evidencia"
+      }
+      trap finalizar EXIT
+
+      python3 guiones/ci/ejecutar.py preparar
+      python3 guiones/ci/ejecutar.py secretos
+      python3 guiones/ci/ejecutar.py construir --sin-cache
+      bash guiones/ci/probar_contenedores.sh
+      BASH
+
+artifacts:
+  - path: salidas/jenkins-ci
+    name: evidencia-contenedores
