@@ -2,6 +2,10 @@
 
 Las etiquetas SemVer identifican las revisiones que contienen los cambios descritos. Los hitos históricos se eligieron a partir del historial y de los informes de entrega.
 
+## v0.3.0-rc.3 · Integración con Travis CI
+
+Se incorpora Travis CI con la misma construcción y suite de las dos imágenes que usan Jenkins y CircleCI. El informe recoge las mediciones de Jenkins y CircleCI y deja pendientes las ejecuciones verificables en Travis.
+
 ## v0.3.0-rc.2 · Corrección de la verificación en GHCR
 
 El publicador consulta cada digest con Docker y elimina su directorio temporal de credenciales al terminar. La comprobación local con un manifiesto OCI público detectó que Buildx escribía datos auxiliares en ese directorio, lo que podía hacer fallar su retirada.
