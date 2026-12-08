@@ -243,7 +243,7 @@ button:focus-visible {{outline: 2px solid var(--acento); outline-offset: 3px}}
 }}
 </style>
 <main><h1>Ruta Estadística</h1>
-<p>Calcula con R la media de las seis mediciones sintéticas de la columna c001.</p>
+<p>Calcula con R para obtener el resultado</p>
 <form action="/analizar" method="post"><button>Calcular ejemplo</button></form>
 {resultado}</main></html>""")
 
