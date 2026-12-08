@@ -12,7 +12,7 @@ La revisión partió de `47c343db667bbc61e941b7150ccc4e7d1a92ebd2`, punta de `ma
 | 4. Comparación | Los tres proveedores medidos en el mismo push a `main`. | La comparación registra la suite, los tiempos, el alcance de cada medición, la configuración y los planes de los servicios. |
 | 5. Versiones | Hitos identificados. | [Changelog](../CHANGELOG.md) y [etiquetas públicas](https://github.com/mljuansmoreno/p005Lab/tags). |
 | 6. Incidentes | Cinco incidentes históricos documentados con fallo y recuperación. | Consulte el registro de abajo y el [anexo Jenkins](evidencias-jenkins/README.md). |
-| 7. Aportes y opiniones | Trabajo individual confirmado por el autor. Opiniones pendientes. | Juan Sebastián Moreno Díaz figura en la [portada](../README.md). Sus commits trazan la demo Compose y la integración de Jenkins. [Integración de los contenedores](https://github.com/mljuansmoreno/p005Lab/commit/871bba36cab1f74e48b0b9b7e2e6ee41b3a3db5c) · [Pipeline Jenkins inicial](https://github.com/mljuansmoreno/p005Lab/commit/41245aa728960f9ca024508b035fe28b5d8a8420). |
+| 7. Aportes y opiniones | Trabajo individual y opiniones recogidas. | Juan Sebastián Moreno Díaz figura en la [portada](../README.md). Sus commits trazan la demo Compose y la integración de Jenkins. [Integración de los contenedores](https://github.com/mljuansmoreno/p005Lab/commit/871bba36cab1f74e48b0b9b7e2e6ee41b3a3db5c) · [Pipeline Jenkins inicial](https://github.com/mljuansmoreno/p005Lab/commit/41245aa728960f9ca024508b035fe28b5d8a8420) · [Experiencia del autor](#mi-experiencia-con-las-herramientas). |
 
 ## Retroalimentación y autoría
 
@@ -22,7 +22,15 @@ La revisión partió de `47c343db667bbc61e941b7150ccc4e7d1a92ebd2`, punta de `ma
 | [Rúbrica de Jenkins](../Verificacion_Rubrica.md) y [anexo de la Entrega 2](evidencias-jenkins/README.md) | El proyecto documenta observaciones operativas sobre el escaneo, el arranque, los reportes y la limpieza. | La suite común conserva el escaneo de las dos imágenes, agrega las regresiones de Compose al Test de Jenkins y registra JUnit. Falta la devolución docente de la Entrega 2. |
 | John Olarte, comunicado del Escenario 5 «Así se califica la Entrega proyecto 2 de Integración Continua (Jenkins)», copia local `entrega 2.txt` | El docente pide pipeline declarativo con Checkout, Build, Test y post, disparador automático, dos imágenes, pruebas con resultado vinculante y evidencia que incluya etapas, consola e historial. | Requisitos trazados al [Jenkinsfile](../Jenkinsfile), al [sondeo](evidencias-jenkins/poll-scm.txt) y al [anexo](evidencias-jenkins/README.md). La suite compartida conserva estos requisitos y añade las regresiones Compose al informe JUnit. |
 
-La búsqueda en los issues públicos y el historial local no encontró devoluciones atribuibles al docente. Juan Sebastián Moreno Díaz confirmó que la entrega fue individual y señaló que «la automatización de procesos ayuda a multiplicar la productividad». Queda pendiente su opinión sobre Jenkins, AppVeyor y CircleCI por separado.
+La búsqueda en los issues públicos y el historial local no encontró devoluciones atribuibles al docente. Juan Sebastián Moreno Díaz confirmó que la entrega fue individual.
+
+### Mi experiencia con las herramientas
+
+Este proyecto me confirmó que automatizar las comprobaciones ayuda a multiplicar la productividad. En los tres servicios pude repetir la misma prueba de punta a punta y comprobar que la aplicación consultaba al motor R y devolvía seis filas, con una media de `25/6`.
+
+- **Jenkins.** Me resultó útil porque pude controlar el agente Linux y repetir las pruebas con Docker. También pude revisar en qué etapa quedaba cualquier problema, desde la construcción de las imágenes hasta las pruebas.
+- **AppVeyor.** Me sirvió para comprobar qué pasa cuando una prueba falla en un pull request. Primero esperaba siete filas y el caso de prueba tenía seis. Después de retirar esa comprobación deliberadamente incorrecta, pude ver en el mismo pull request que la suite volvía a pasar.
+- **CircleCI.** Lo usaría para las comprobaciones del día a día. En el plan gratuito pude ejecutar la suite al subir cambios y al abrir un pull request. Los reportes JUnit quedaron disponibles para revisar qué pruebas pasaron y cuál se omitió.
 
 ## Incidentes y recuperación
 

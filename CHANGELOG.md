@@ -2,6 +2,10 @@
 
 Las etiquetas SemVer identifican las revisiones que contienen los cambios descritos. Los hitos históricos se eligieron a partir del historial y de los informes de entrega.
 
+## v0.3.0 · Entrega final de integración continua
+
+El informe incorpora la experiencia del autor con Jenkins, AppVeyor y CircleCI y reúne la evidencia de los siete criterios de la entrega.
+
 ## v0.3.0-rc.4 · Entrega con AppVeyor y CircleCI
 
 AppVeyor Cloud adopta la suite de las dos imágenes en su plan Open Source. CircleCI verifica los mismos contenedores en el plan Free. Travis queda desactivado y el informe incorpora la comparación con Jenkins sobre el mismo push a `main`.
